@@ -14,6 +14,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 
 import org.bson.Document;
+import org.bson.types.ObjectId;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -57,6 +58,14 @@ class PublicUrlControllerIntegrationTest {
     void clean() {
         urlRepository.deleteAll();
         rateLimitRepository.deleteAll();
+    }
+
+    private void seedReservations(String ip, ZonedDateTime createdAt, int count) {
+        var record = new RateLimitRecord(ip, createdAt);
+        for (int i = 0; i < count; i++) {
+            record.addReservation(new ObjectId(), createdAt);
+        }
+        rateLimitRepository.persist(record);
     }
 
     @Test
@@ -163,9 +172,7 @@ class PublicUrlControllerIntegrationTest {
     void shouldCountExistingRateLimitRecordsAfterAtomicQuotaUpgrade() {
         var ip = "192.0.2.15";
         var createdAt = ZonedDateTime.now(ZoneOffset.UTC);
-        for (int i = 0; i < 5; i++) {
-            rateLimitRepository.persist(new RateLimitRecord(ip, createdAt));
-        }
+        seedReservations(ip, createdAt, 5);
 
         var dto = new UrlDto();
         dto.setFullUrl("https://www.usercoding.dev");
@@ -187,9 +194,7 @@ class PublicUrlControllerIntegrationTest {
     void shouldRejectEleventhCreationWithinOneDay() {
         var ip = "192.0.2.16";
         var createdAt = ZonedDateTime.now(ZoneOffset.UTC).minusMinutes(2);
-        for (int i = 0; i < 10; i++) {
-            rateLimitRepository.persist(new RateLimitRecord(ip, createdAt));
-        }
+        seedReservations(ip, createdAt, 10);
 
         var dto = new UrlDto();
         dto.setFullUrl("https://www.usercoding.dev");

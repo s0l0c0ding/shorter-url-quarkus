@@ -13,7 +13,7 @@ This project uses Quarkus and MongoDb
 You can run your application in dev mode that enables live coding using:
 - first, launch a MongoDb container using docker (or podman):
  ```
- docker run --name mongodb -d mongo 
+podman run --name mongodb -d -p 27017:27017 docker.io/library/mongo
  ```
  > Use the fully qualified image name (`docker.io/library/mongo:latest`). Short names such as
  > `mongo` fail on Podman unless `unqualified-search-registries` is configured in
