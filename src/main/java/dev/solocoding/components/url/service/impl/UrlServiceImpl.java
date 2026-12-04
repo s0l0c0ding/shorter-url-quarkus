@@ -42,10 +42,11 @@ public class UrlServiceImpl implements UrlService, UrlValidation {
     private final RequestDetails requestDetails;
     private final EventBus bus;
     private final RateLimitService rateLimitService;
+    private final UrlLookupCache urlCache;
 
     @Override
     public UrlDto getUrlByShortUrl(String shortUrl) {
-        Url url = checkExistence(shortUrl);
+        Url url = urlCache.getByShortUrl(shortUrl);
         checkExpiry(url);
         return new UrlDto(url);
     }
@@ -88,6 +89,7 @@ public class UrlServiceImpl implements UrlService, UrlValidation {
         if (ObjectId.isValid(id)) {
             var url = Optional.ofNullable(repo.findById(new ObjectId(id))).orElseThrow(() -> new ServiceException(ServiceExceptionEnum.URL_NOT_FOUND));
             repo.deleteById(url.getId());
+            urlCache.invalidate(url.getShortUrl());
         }
     }
 
@@ -115,6 +117,7 @@ public class UrlServiceImpl implements UrlService, UrlValidation {
         checkExpiry(entity);
         entity.setFullUrl(dto.getFullUrl());
         repo.update(entity);
+        urlCache.invalidate(shortUrl);
         return new UrlDto(entity);
     }
     
@@ -164,6 +167,7 @@ public class UrlServiceImpl implements UrlService, UrlValidation {
         var url  = checkExistence(shortUrl);
         url.setExpireTime(ZonedDateTime.now(ZoneOffset.UTC).plusDays(days));
         repo.update(url);
+        urlCache.invalidate(shortUrl);
         return new UrlDto(url);
     }
 }

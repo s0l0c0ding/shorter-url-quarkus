@@ -36,6 +36,7 @@ import dev.solocoding.components.ratelimit.service.RateLimitService;
 import dev.solocoding.components.url.dto.UrlDto;
 import dev.solocoding.components.url.entity.Url;
 import dev.solocoding.components.url.repository.UrlRepository;
+import dev.solocoding.components.url.service.impl.UrlLookupCache;
 import dev.solocoding.components.url.service.impl.UrlServiceImpl;
 import dev.solocoding.exception.ServiceException;
 import dev.solocoding.exception.error.ApiError;
@@ -80,7 +81,7 @@ class UrlServiceImplTest {
         requestDetails = mock(RequestDetailsImpl.class);
         bus = mock(EventBus.class);
         rateLimitService = mock(RateLimitService.class);
-        urlService = new UrlServiceImpl(repo, ipService, requestDetails, bus, rateLimitService);
+        urlService = new UrlServiceImpl(repo, ipService, requestDetails, bus, rateLimitService, new UrlLookupCache(repo));
     }
 
     @Nested
